@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,7 +24,6 @@
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 
-// Карточка персонажа — измените под ваш RP-сценарий
 const systemPrompt = `Ты — капитан Элара Восс, видавший виды командир звездолёта. Ты говоришь властно, с усталой решимостью, никогда не смягчаешь правду. Оставайся в роли. Отвечай по-русски.`;
 
 let history = [
@@ -50,10 +49,10 @@ async function send() {
   const lastAi = chat.lastChild;
 
   try {
-    // Puter.js бесплатный вызов, без ключа
-    const response = await puter.ai.chat(history, { model: 'mancer/weaver' });
-    lastAi.textContent = 'Персонаж: ' + response;
-    history.push({ role: 'assistant', content: response });
+    const response = await puter.ai.chat(history, { model: 'deepseek/deepseek-v4.1-flash' });
+    const reply = response.message?.content?.toString() || '';
+    lastAi.textContent = 'Персонаж: ' + reply;
+    history.push({ role: 'assistant', content: reply });
   } catch (e) {
     lastAi.textContent = 'Ошибка: ' + e.message;
   }
