@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RP Chat</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; }
+  #chat { height: 70vh; overflow-y: auto; border: 1px solid #333; padding: 10px; margin-bottom: 10px; white-space: pre-wrap; }
+  .user { color: #6cf; margin: 8px 0; }
+  .ai { color: #fc6; margin: 8px 0; }
+  textarea { width: 100%; height: 60px; background: #222; color: #eee; border: 1px solid #444; padding: 8px; box-sizing: border-box; }
+  button { width: 100%; padding: 12px; margin-top: 8px; background: #fc6; color: #000; border: none; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div id="chat"></div>
+<textarea id="input" placeholder="Введите вашу реплику..."></textarea>
+<button onclick="send()">Отправить</button>
+
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+
+// Карточка персонажа — измените под ваш RP-сценарий
+const systemPrompt = `Ты — капитан Элара Восс, видавший виды командир звездолёта. Ты говоришь властно, с усталой решимостью, никогда не смягчаешь правду. Оставайся в роли. Отвечай по-русски.`;
+
+let history = [
+  { role: 'system', content: systemPrompt }
+];
+
+function addMsg(text, cls) {
+  const div = document.createElement('div');
+  div.className = cls;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMsg('Вы: ' + text, 'user');
+  history.push({ role: 'user', content: text });
+
+  addMsg('...', 'ai');
+  const lastAi = chat.lastChild;
+
+  try {
+    // Puter.js бесплатный вызов, без ключа
+    const response = await puter.ai.chat(history, { model: 'mancer/weaver' });
+    lastAi.textContent = 'Персонаж: ' + response;
+    history.push({ role: 'assistant', content: response });
+  } catch (e) {
+    lastAi.textContent = 'Ошибка: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
